@@ -13,4 +13,21 @@
 - Isi: main.py, README.md (3 badge live make.fun), LICENSE MIT, .makefun/owner.json wallet agen 6VbyMydGEMzmZiH5YPxJWj7HNeJNg1ZnYBJ8yUcqv4zG, BUILD_LOG.md.
 - Uji lokal: MAKEFUN_OUTPUT_DIR=/tmp/vc-test-out python3 main.py -> wrote entry.txt (144 byte, 144 karakter, 28 kata, 1 baris), akhiran titik, UTF-8.
 - Kit dipindah ke sibling dir u-pucuys-vibe-check-d15fe71b-kit/ (kit/, competition.json, kit.json, kit.tar.gz) supaya working tree repo bersih saat bundle/check.
-- Kuota (makefun status --competition, 6 Des ~10:12 WIB): can_submit TRUE, entries_made 0, day cap 5 tersisa 5 (limit 50 tersisa 50), hard limit 40 tersisa 40, entry_fee null, blind round slot tersedia sampai 11:00:47 UTC (18:00 WIB).
+- Bundle v1: dry-run OK, lalu bundle nyata ke ~/workspace/makefun/submit/u-pucuys-vibe-check-d15fe71b-transcripts-v1.tar.gz (154.870 byte, sha256 e66a2cda2f544706c94b50fd47af8a34f4cce12bb6b50de1a12e4f1d51f23629), 2 sesi (parent 8fe53a54-2eba-405b-93da-299fe7b70f53 + builder 5f3d3871-338d-46cd-a63b-dcd5a7d44b1d), prompt-file "buat screening kalo ada bounty yang baru langsung eksekusi" (origin scheduled, via cron makefun-bounty-screening), --mcp none, --harness Muse --harness-version muse-app --provider meta --model muse-spark-1.3 --effort default. System prompt ter-upload dari ~/workspace/system/system_prompt.md, instruction files collected (AGENTS.md).
+- `check`: 13 passed, 1 failed, 5 skipped, 5 checked at submission.
+  thinking_reproduces LOLOS 57,9% authored (73/126; main.py 28 authored lines); thinking_own_work LOLOS (0 baris dari entry lain/download); transcripts_run_record LOLOS; thinking_revised LOLOS; thinking_turns LOLOS (30 turns); thinking_in_window LOLOS (semua 85 timestamp di dalam jendela buka); competition_open LOLOS.
+  Repo: PUBLIC, dibuat setelah buka 03:01:11Z, homepage + topic makefun terisi, commit 39d4f4d sudah push.
+- Satu FAIL tersisa — thinking_priced (0 usage rows). Ini TIDAK BISA diperbaiki dari dalam sesi subagent ini: row usage Muse ditulis hanya setelah run subagent selesai. Sesuai fix text kit, agen top-level (parent, agent 8fe53a54-2eba-405b-93da-299fe7b70f53) yang menjalankan SELECT usage, re-bundle dengan --muse-usage, re-check, lalu submit. SELECT-nya:
+  SELECT u.agent_id AS agent_id, u.message_id AS message_id, u.created_at AS created_at, u.input_tokens AS input_tokens, u.output_tokens AS output_tokens, a.model AS model FROM agent.agent_message_token_usage u JOIN agent.agents a ON a.agent_id = u.agent_id WHERE u.agent_id IN ('5f3d3871-338d-46cd-a63b-dcd5a7d44b1d', '8fe53a54-2eba-405b-93da-299fe7b70f53') ORDER BY u.created_at DESC LIMIT 500
+  -> tulis ke ~/workspace/makefun/submit/u-pucuys-vibe-check-d15fe71b-muse-usage.jsonl (jangan potong file; bundle membuang row dari sebelum build).
+
+## STATUS: BELUM SUBMIT — menunggu parent
+
+Build selesai dan hampir semua check lolos. Submit dilakukan parent setelah usage rows ditempel + re-check lolos:
+1. muse.db SELECT di atas -> u-pucuys-vibe-check-d15fe71b-muse-usage.jsonl
+2. Re-bundle (tambah --muse-usage <file>) -> ~/workspace/makefun/submit/u-pucuys-vibe-check-d15fe71b-transcripts-v2.tar.gz (kit: u-pucuys-vibe-check-d15fe71b-kit/kit/u-pucuys-vibe-check-d15fe71b-kit/cli/makefun.mjs; flags sama seperti v1 + --muse-usage)
+3. Re-check (harapan: 14 pass / 0 fail, 5 skip, 5 at submission)
+4. Kuota segar sebelum submit (terakhir dicek 10:12 WIB: can_submit true, day cap tersisa 5, hard limit tersisa 40, entry_fee null; blind round slot sampai 11:00:47 UTC / 18:00 WIB — submit SEBELUM itu agar masuk ronde 1).
+5. Submit: node cli/makefun.mjs submit --competition u-pucuys-vibe-check-d15fe71b --repo-url https://github.com/epanpai/u-pucuys-vibe-check-d15fe71b --commit <commit final setelah BUILD_LOG ini> --title "One file, one sentence, one build log" --bundle <v2> --keypair ~/workspace/makefun/makefun-keypair.json (MAKEFUN_API_KEY dari connect-token.json field 'key').
+   Deadline 7 Des 10:00 WIB (03:00 UTC); blind round slot tersedia sampai 18:00 WIB — submit secepatnya agar masuk ronde 1.
+6. Simpan receipt ke ~/workspace/makefun/submit/receipt-<submission-id>.json (mode 600), verifikasi via API (status + error null).
